@@ -66,7 +66,7 @@ export async function query<T = any>(
     const [rows] = await p.execute(sql, params);
     return rows as T;
   } catch (err: any) {
-    logger.error('Database Query Error:', { sql, params, error: err.message });
+    logger.error('Database Query Error:', { code: err.code });
     throw err;
   }
 }

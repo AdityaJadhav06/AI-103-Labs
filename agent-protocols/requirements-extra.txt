@@ -1,2 +1,2 @@
-pika
-mcp[cli]
+pika>=1.3,<2
+mcp>=2,<3

@@ -32,7 +32,7 @@ export class ReportsController {
       const startDate = req.query.startDate as string;
       const endDate = req.query.endDate as string;
 
-      const pdfBuffer = await reportsService.generateStatementPdf(tenantId, accountId, startDate, endDate);
+      const pdfBuffer = await reportsService.generateStatementPdf(tenantId, accountId, startDate, endDate, req.customer?.customer_id);
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="statement-${accountId}.pdf"`);

@@ -63,7 +63,8 @@ export class AuthController {
         ...validated,
         tenantId,
       });
-      sendSuccess(res, result, 'Account opened successfully', 201);
+      const session = await authService.loginCustomer(validated.email, validated.password, tenantId);
+      sendSuccess(res, { ...session, account_number: result.account_number }, 'Account opened successfully', 201);
     } catch (err) {
       next(err);
     }

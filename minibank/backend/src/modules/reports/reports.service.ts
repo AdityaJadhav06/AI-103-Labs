@@ -56,8 +56,8 @@ export class ReportsService {
 
     // 2. Accounts & Balances
     const [accRow]: any = await query(
-      `SELECT COUNT(*) as total_accounts, COALESCE(SUM(current_balance), 0) as total_deposits
-       FROM fintech_account WHERE tenant_id = ? AND status = 'Active'`,
+      `SELECT COUNT(*) as total_accounts, COALESCE(SUM(ledger_balance), 0) as total_deposits
+       FROM fintech_account WHERE tenant_id = ? AND account_status = 'Active'`,
       [tenantId]
     );
 
@@ -125,7 +125,7 @@ export class ReportsService {
     return rows.reverse();
   }
 
-  async generateStatementPdf(tenantId: number, accountId: number, startDate?: string, endDate?: string): Promise<Buffer> {
+  async generateStatementPdf(tenantId: number, accountId: number, startDate?: string, endDate?: string, customerId?: number): Promise<Buffer> {
     const sDate = startDate || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
     const eDate = endDate || new Date().toISOString().split('T')[0];
 
@@ -135,11 +135,11 @@ export class ReportsService {
 
     // Fetch account & customer
     const accounts: any = await query(
-      `SELECT a.*, c.*
+      `SELECT a.*, c.first_name, c.last_name, c.email, c.customer_no, c.mobile
        FROM fintech_account a
-       JOIN fintech_customer c ON a.customer_id = c.customer_id
-       WHERE a.account_id = ? AND a.tenant_id = ?`,
-      [accountId, tenantId]
+       JOIN fintech_customer c ON a.customer_id = c.customer_id AND c.tenant_id = a.tenant_id
+       WHERE a.account_id = ? AND a.tenant_id = ? AND (? IS NULL OR a.customer_id = ?)`,
+      [accountId, tenantId, customerId ?? null, customerId ?? null]
     );
     if (!accounts.length) throw new Error('Account not found');
     const acc = accounts[0];
@@ -160,7 +160,7 @@ export class ReportsService {
       if (t.transaction_type === 'Debit') totalDebit += Number(t.amount);
     }
 
-    const currentBal = Number(acc.current_balance);
+    const currentBal = Number(acc.ledger_balance);
     const openingBal = currentBal - totalCredit + totalDebit;
 
     return generateAccountStatementPDF({

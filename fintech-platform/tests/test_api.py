@@ -38,16 +38,26 @@ async def test_case_lifecycle_and_orchestration():
         assert case_resp.status_code == 201
         case_data = case_resp.json()
         case_id = case_data["id"]
+        assert (await ac.get(f"/api/cases/{case_id}/report/pdf")).status_code == 404
         assert case_data["title"] == "India SME Lending Evaluation"
 
         # 2. Upload Document
         files = {"file": ("rbi_guidelines.txt", b"All loan disbursals must flow directly from bank accounts.", "text/plain")}
         for name, body, expected in [
-            ("empty.txt", b"", 400), ("invalid.exe", b"x", 415),
+            ("corrupt.pdf", b"not a PDF", 422), ("empty.txt", b"", 400), ("invalid.exe", b"x", 415),
             ("large.txt", b"x" * (5 * 1024 * 1024 + 1), 413),
         ]:
             rejected = await ac.post(f"/api/cases/{case_id}/documents", files={"file": (name, body)})
             assert rejected.status_code == expected
+        from io import BytesIO
+        from reportlab.pdfgen.canvas import Canvas
+        sample = BytesIO()
+        canvas = Canvas(sample)
+        canvas.drawString(50, 730, "Fictional classroom proposal")
+        canvas.save()
+        upload = await ac.post(f"/api/cases/{case_id}/documents",
+                               files={"file": ("sample.pdf", sample.getvalue(), "application/pdf")})
+        assert upload.status_code == 201
         doc_resp = await ac.post(f"/api/cases/{case_id}/documents", files=files)
         assert doc_resp.status_code == 201
         doc_data = doc_resp.json()
@@ -88,3 +98,17 @@ async def test_case_lifecycle_and_orchestration():
         )
         assert decision_resp.status_code == 200
         assert decision_resp.json()["decision"] == "APPROVED"
+
+
+        # Reading a saved report must never repeat analysis or create more approvals.
+        from io import BytesIO
+        from pypdf import PdfReader
+        assert (await ac.get(f"/api/reports/{case_id}")).json() == report
+        for path in ("report/pdf", "export-pdf"):
+            file = await ac.get(f"/api/cases/{case_id}/{path}")
+            assert file.status_code == 200
+            assert file.headers["content-type"] == "application/pdf"
+            assert PdfReader(BytesIO(file.content)).pages[0].extract_text().strip()
+        assert (await ac.get(f"/api/cases/{case_id}/risks")).json() == risks
+        after = (await ac.get("/api/approvals")).json()
+        assert {row["id"] for row in after} == {row["id"] for row in approvals}

@@ -18,8 +18,8 @@ OLLAMA_URL = "http://localhost:11434/api/embed"
 EMBEDDING_MODEL = "nomic-embed-text"
 
 MYSQL_HOST = "127.0.0.1"
-MYSQL_PORT = 3306
 import os
+MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
 MYSQL_USER = os.getenv("MYSQL_USER", "lab_user")
 MYSQL_DATABASE = "HRAgent"
 

@@ -19,3 +19,9 @@ python main.py
 | MQTT and Kafka | Start local brokers on ports 1883 and 9092 first. Launch mqtt_subscriber.py separately. |
 
 For optional labs install requirements-extra.txt. Run rabbitmq_producer.py against local RabbitMQ or register mcp_server.py as a stdio tool in an MCP client. These are teaching examples for loopback use.
+
+## Local broker setup
+
+Use an isolated broker on loopback for each exercise. Start the MQTT subscriber before running the publisher. Create the orders topic in Kafka before starting the demo. KAFKA_BOOTSTRAP_SERVERS defaults to 127.0.0.1:9092. The consumer reads one message and exits. RabbitMQ uses a durable lab.hello queue on 127.0.0.1:5672.
+
+The optional MCP lab uses the version 2 Python SDK. A stdio client should discover add_numbers and return 23 for inputs 17 and 6.

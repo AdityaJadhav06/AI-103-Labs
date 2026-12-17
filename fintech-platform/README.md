@@ -25,3 +25,7 @@ Open [the dashboard](http://127.0.0.1:8000/) or [interactive API docs](http://12
 Run `python -m pytest tests -q` for API, document, scoring and orchestration checks. Tests use a temporary database and upload directory.
 
 This is a local teaching prototype. Keep mock authentication off public networks. External providers, authorization boundaries and isolation of retrieval results require independent review before deployment.
+
+## Saved results
+
+Run the analysis before requesting a PDF. The server stores the latest successful report in the case_reports table. Reading it and exporting a PDF reuse that snapshot. Existing cases without a snapshot need a new analysis. Unreadable files are rejected before indexing.

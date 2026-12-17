@@ -209,3 +209,12 @@ class AuditEvent(Base):
     payload_hash = Column(String(64), nullable=True)
     details_json = Column(JSON, default=dict)
     timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+
+class CaseReport(Base):
+    """Latest successful synthesis, stored in the same transaction as its findings."""
+    __tablename__ = "case_reports"
+
+    case_id = Column(String(36), ForeignKey("cases.id"), primary_key=True)
+    payload = Column(JSON, nullable=False)

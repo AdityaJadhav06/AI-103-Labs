@@ -101,11 +101,11 @@ export class CustomersService {
 
     // Paginated list with account summaries
     const listSql = `
-      SELECT c.*,
+      SELECT c.customer_id, c.customer_no, c.tenant_id, c.first_name, c.last_name, c.email, c.kyc_status, c.customer_type, c.created_date,
         COUNT(a.account_id) AS accounts_count,
         COALESCE(SUM(a.available_balance), 0) AS total_balance
       FROM fintech_customer c
-      LEFT JOIN fintech_account a ON c.customer_id = a.customer_id
+      LEFT JOIN fintech_account a ON c.customer_id = a.customer_id AND c.tenant_id = a.tenant_id
       WHERE ${whereClause}
       GROUP BY c.customer_id
       ORDER BY c.customer_id DESC

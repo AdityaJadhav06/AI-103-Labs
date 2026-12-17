@@ -115,13 +115,23 @@ def run_sqlite():
 
 
 def run_websocket():
-    print("\n--- WebSocket ---")
-    print("This demo requires an async client/server.")
-
-    print("Server: websocket_demo.py")
-    print("Client: websocket_client.py")
-
-    print("\nRun automatically in the next integration step.")
+    import socket
+    server = start_process("websocket_demo.py")
+    try:
+        for _ in range(100):
+            if server.poll() is not None:
+                raise RuntimeError("WebSocket server stopped before startup")
+            try:
+                with socket.create_connection(("localhost", 8765), timeout=0.2):
+                    break
+            except OSError:
+                time.sleep(0.1)
+        else:
+            raise TimeoutError("WebSocket server did not start")
+        subprocess.run([sys.executable, str(BASE / "websocket_client.py")],
+                       check=True, timeout=10)
+    finally:
+        stop_process(server)
 
 
 def run_grpc():
@@ -152,7 +162,7 @@ def run_grpc():
 
 def run_client(script):
     try:
-        subprocess.run([sys.executable, str(BASE / script)], timeout=15, check=True)
+        subprocess.run([sys.executable, str(BASE / script)], timeout=40, check=True)
         return True
     except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
         print("Check that the corresponding local broker is available.")

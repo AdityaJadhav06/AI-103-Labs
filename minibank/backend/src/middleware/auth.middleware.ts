@@ -39,7 +39,7 @@ export async function authenticate(
 
     if (payload.userType === 'customer' && payload.customerId) {
       const custRows = await query<any[]>(
-        'SELECT * FROM fintech_customer WHERE customer_id = ? AND tenant_id = ? LIMIT 1',
+        'SELECT customer_id, tenant_id, customer_no, customer_type, first_name, last_name, email, status, kyc_status FROM fintech_customer WHERE customer_id = ? AND tenant_id = ? LIMIT 1',
         [payload.customerId, payload.tenantId]
       );
 
@@ -56,7 +56,7 @@ export async function authenticate(
 
     if (payload.userId) {
       const userRows = await query<any[]>(
-        `SELECT u.*, r.role_name
+        `SELECT u.user_id, u.tenant_id, u.email, u.first_name, u.last_name, u.status, u.branch_id, u.employee_no AS username, r.role_name
          FROM fintech_user u
          LEFT JOIN fintech_user_role ur ON u.user_id = ur.user_id
          LEFT JOIN fintech_role r ON ur.role_id = r.role_id AND r.tenant_id = u.tenant_id

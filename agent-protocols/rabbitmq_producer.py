@@ -1,19 +1,13 @@
 import pika
 
 connection = pika.BlockingConnection(
-    pika.ConnectionParameters("localhost")
+    pika.ConnectionParameters("127.0.0.1", socket_timeout=5, blocked_connection_timeout=10)
 )
-
-channel = connection.channel()
-
-channel.queue_declare(queue="hello")
-
-channel.basic_publish(
-    exchange="",
-    routing_key="hello",
-    body="AI Message"
-)
-
-print("Message sent")
-
-connection.close()
+try:
+    channel = connection.channel()
+    channel.queue_declare(queue="lab.hello", durable=True)
+    channel.confirm_delivery()
+    channel.basic_publish(exchange="", routing_key="lab.hello", body=b"AI Message", mandatory=True)
+    print("Message sent")
+finally:
+    connection.close()

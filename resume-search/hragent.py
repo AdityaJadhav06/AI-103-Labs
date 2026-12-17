@@ -16,8 +16,8 @@ EMBEDDING_MODEL = "nomic-embed-text"
 LLM_MODEL = "llama3.2"
 
 MYSQL_HOST = "127.0.0.1"
-MYSQL_PORT = 3306
 import os
+MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
 MYSQL_USER = os.getenv("MYSQL_USER", "lab_user")
 MYSQL_DATABASE = "HRAgent"
 

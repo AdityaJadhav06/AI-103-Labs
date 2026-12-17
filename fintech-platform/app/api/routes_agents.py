@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import AuthenticatedUser, get_current_user, AuditLogger, verify_tenant_access
 from app.db import Case, AgentRun, AgentFinding, Risk, Approval, get_db
+from app.db.models import CaseReport
 from app.schemas import (
     AgentName,
     AgentState,
@@ -134,6 +135,7 @@ async def analyze_case(
         },
     )
 
+    await db.merge(CaseReport(case_id=case.id, payload=report.model_dump(mode="json")))
     await db.commit()
 
     return report
@@ -171,5 +173,11 @@ async def get_case_report(
     """
     Returns the synthesized decision-support report for a case.
     """
-    # Re-run or fetch existing runs
-    return await analyze_case(case_id=case_id, user=user, db=db)
+    case = await db.get(Case, case_id)
+    if case is None:
+        raise HTTPException(404, "Case not found")
+    verify_tenant_access(user, case.org_id)
+    saved = await db.get(CaseReport, case_id)
+    if saved is None:
+        raise HTTPException(404, "Run analysis before downloading the report")
+    return FinalReportResponse.model_validate(saved.payload)

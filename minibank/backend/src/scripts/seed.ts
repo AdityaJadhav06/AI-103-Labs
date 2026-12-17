@@ -3,7 +3,9 @@ import { hashPassword } from '../utils/crypto.js';
 import { pool, withTransaction } from '../config/database.js';
 
 async function seedDemo() {
-  if (process.env.DB_NAME !== 'minibank' || process.env.DB_HOST !== 'database') {
+  const validTarget = process.env.DB_HOST === 'database' ||
+    (process.env.NODE_ENV === 'test' && process.env.DB_HOST === '127.0.0.1' && process.env.DB_PORT !== '3306' && !!process.env.DB_PORT);
+  if (process.env.DB_NAME !== 'minibank' || !validTarget) {
     throw new Error('Use only the local Compose demo database');
   }
   const password = randomBytes(18).toString('base64url');

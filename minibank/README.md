@@ -36,3 +36,13 @@ npm run build
 ## Scope
 
 The schema contains no exported records or shared demo logins. End-to-end account setup, database migrations, tenant isolation and transaction integrity need integration testing before deployment. The unit runner exercises helpers and financial calculations. Never connect this demo to live accounts.
+
+## Integration test
+
+Use only the disposable Compose lab. Seed it once as described above, then set LAB_STAFF_PASSWORD in your current process environment to the generated demo password. From the backend directory run
+
+~~~sh
+node test/integration.mjs
+~~~
+
+The script creates a synthetic customer. It checks duplicate rejection, staff and customer sign-in, session fields, dashboard routes, report permissions and a PDF statement. Use a fresh disposable database for each run. Never commit generated passwords or database files.

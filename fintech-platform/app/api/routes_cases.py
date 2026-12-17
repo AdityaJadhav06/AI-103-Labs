@@ -115,6 +115,9 @@ async def upload_document(
     from app.tools.document_parser import extract_text_from_bytes
     text_content = extract_text_from_bytes(content_bytes, file.filename)
 
+    if not text_content.strip() or (suffix == ".pdf" and text_content.startswith("[PDF Extraction Error:")):
+        raise HTTPException(422, "No readable document text")
+
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     saved_path = os.path.join(settings.UPLOAD_DIR, uuid4().hex + suffix)
     with open(saved_path, "xb") as f:
@@ -199,8 +202,8 @@ async def export_case_pdf(
     verify_tenant_access(user, case.org_id)
 
     # 1. Obtain synthesized report
-    from app.api.routes_agents import analyze_case
-    report = await analyze_case(case_id=case_id, user=user, db=db)
+    from app.api.routes_agents import get_case_report
+    report = await get_case_report(case_id=case_id, user=user, db=db)
 
     # 2. Fetch risks
     from app.db import Risk, Approval

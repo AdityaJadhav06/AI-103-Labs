@@ -20,4 +20,4 @@ if __name__ == "__main__":
 	vault_url = os.environ["AZURE_KEY_VAULT_URL"]
 	secret_name = os.environ["AZURE_KEY_VAULT_SECRET_NAME"]
 	secret_value = get_key_vault_secret(vault_url, secret_name)
-	print(f"Retrieved secret '{secret_name}' ({len(secret_value)} characters).")
+	print('Secret retrieved successfully.')

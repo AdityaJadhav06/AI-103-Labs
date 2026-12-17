@@ -3,7 +3,9 @@
 -- Safe, idempotent script that does NOT drop or break any existing tables
 -- =========================================================================
 
-USE `minibank`;
+USE minibank;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_customer_login ON fintech_customer (tenant_id, email);
 
 -- 1. Add authentication & PIN support to fintech_customer for Customer Portal
 SET @dbname = DATABASE();

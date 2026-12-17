@@ -16,3 +16,5 @@ python hragent.py
 Try “building systems that retrieve documents by meaning”. Ingestion extracts text, requests one vector per document and stores it with its filename. Search embeds the query with the same model and sorts by cosine similarity. Re-ingesting a filename updates that row. Rebuild the index after changing models. Deleting a source file does not delete its indexed text.
 
 Use synthetic profiles only. Both document text and embeddings remain in MySQL. Scores measure textual similarity and have no validated meaning for employment decisions.
+
+For an isolated MySQL instance, set MYSQL_PORT in both terminals before ingestion and search. The default port is 3306. The optional Llama explanation runs only if requested. Search itself uses nomic-embed-text.

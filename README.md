@@ -21,6 +21,10 @@ python fraudshield/demo.py
 
 The first example ranks three short fictional documents using word counts. The language example scores about 0.707. Compare that with the [learned embedding workflow](resume-search/README.md). The second example prints the reasons why two transactions differ.
 
+## Verification
+
+[See the integration results and repeatable checks](TESTING.md). The examples use synthetic records and local services.
+
 ## Working with the labs
 
 Each folder has its own setup instructions. Keep Python environments separate. The [Azure Key Vault exercise](azure-key-vault/) is an optional companion for learning how to retrieve configuration.
