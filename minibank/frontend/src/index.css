@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#080c14] text-slate-100 antialiased overflow-x-hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Institutional custom scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #080c14;
+}
+::-webkit-scrollbar-thumb {
+  background: #1c263a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2b3952;
+}
+
+/* Institutional Matte Banking Surfaces (no glowing neon) */
+.banking-card {
+  background-color: #0e1422;
+  border: 1px solid #1c263a;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.banking-subcard {
+  background-color: #121a2c;
+  border: 1px solid #1c263a;
+}
+
+/* Photorealistic Brushed Titanium Metal Card */
+.metal-card-front {
+  background: radial-gradient(ellipse at 30% 20%, #1e2838 0%, #0d121c 65%, #070a10 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.metal-card-back {
+  background: radial-gradient(ellipse at 70% 30%, #1a2230 0%, #0d121c 65%, #070a10 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+}
+
+/* Realistic EMV Chip Texture */
+.emv-chip {
+  background: linear-gradient(135deg, #d4af37 0%, #f6e27a 35%, #b38728 70%, #fbf5b7 100%);
+  border: 1px solid #8c6d23;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Card flip 3D animation */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.debossed-number {
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.2), 0 -1px 1px rgba(0, 0, 0, 0.8);
+  letter-spacing: 0.18em;
+}

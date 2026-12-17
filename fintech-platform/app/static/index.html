@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinTech Multi-Agent Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <i class="fa-solid fa-network-wired text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-white leading-tight">FinTech Multi-Agent Platform</h1>
+          <p class="text-xs text-slate-400">Marketing • Financial • Legal • Technology • HR • ESG • GTM • Risk • Orchestrator</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5"></span> Systems Operational
+        </span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+          <i class="fa-solid fa-shield-halved text-indigo-400 mr-1.5 text-[10px]"></i> Enterprise Platform
+        </span>
+        <a href="/docs" target="_blank" class="text-xs text-slate-300 hover:text-white transition px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 flex items-center space-x-1.5">
+          <i class="fa-solid fa-terminal text-slate-400"></i>
+          <span>API Reference</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+    <!-- Input Section -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-200 mb-2 flex items-center space-x-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i>
+            <span>What FinTech product or business strategy do you want to evaluate?</span>
+          </label>
+          <textarea id="masterQuestion" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" placeholder="e.g. Should we launch an AI-enabled lending product for SMEs in India?">Should we launch an AI-enabled lending product for SMEs in India?</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Initial Capital (INR)</label>
+            <input id="initialCapital" type="number" value="50000000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Avg Loan Ticket Size (INR)</label>
+            <input id="avgLoan" type="number" value="300000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Target CAC (INR)</label>
+            <input id="targetCac" type="number" value="4000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <!-- PDF / Document Upload for RAG -->
+        <div class="pt-2">
+          <label class="block text-xs font-semibold text-slate-300 mb-1 flex items-center space-x-1.5">
+            <i class="fa-solid fa-file-pdf text-red-400"></i>
+            <span>Upload Supporting Documents for Evidence-Based RAG (PDF, TXT, MD, JSON · 5 MiB each)</span>
+          </label>
+          <div class="flex items-center space-x-3">
+            <input id="docUpload" type="file" multiple accept=".pdf,.txt,.md,.json" class="block w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 bg-slate-950 border border-slate-800 rounded-xl cursor-pointer">
+            <span class="text-[11px] text-slate-500 whitespace-nowrap"><i class="fa-solid fa-brain mr-1"></i> Auto-chunked & indexed</span>
+          </div>
+          <div id="fileListPreview" class="mt-2 text-xs text-slate-400 space-y-1"></div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between">
+          <div class="text-xs text-slate-400 flex items-center space-x-2">
+            <i class="fa-solid fa-layer-group text-slate-500"></i>
+            <span>Executes 4 parallel waves across 8 domain agents & reconciles conflicts.</span>
+          </div>
+          <button id="runBtn" onclick="triggerAnalysis()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:to-pink-600 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition transform hover:scale-[1.02] active:scale-[0.98] flex items-center space-x-2">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Run Multi-Agent Analysis</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Execution Stepper (Hidden by default) -->
+    <section id="stepperSection" class="hidden bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center space-x-2">
+          <i class="fa-solid fa-diagram-project text-indigo-400"></i>
+          <span>Orchestrator Execution Waves (DAG)</span>
+        </h3>
+        <div class="flex items-center space-x-2 text-xs text-indigo-300 font-mono bg-indigo-950/40 px-3 py-1 rounded-lg border border-indigo-500/30 w-fit">
+          <i class="fa-regular fa-clock text-indigo-400 animate-spin"></i>
+          <span>Elapsed: <strong id="elapsedSecs" class="text-white">0s</strong> &bull; Comprehensive 8-Agent Audit</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="wavesGrid">
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2" id="wave1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">Wave 1: Independent</span>
+            <span class="status-badge text-slate-500">Pending</span>
+          </div>
+          <p class="text-xs text-slate-400">Financial, Legal, Technology, Marketing, ESG</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2" id="wave2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">Wave 2: Dependency</span>
+            <span class="status-badge text-slate-500">Pending</span>
+          </div>
+          <p class="text-xs text-slate-400">HR Agent (Skills Match from Tech)</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2" id="wave3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">Wave 3: Synthesis</span>
+            <span class="status-badge text-slate-500">Pending</span>
+          </div>
+          <p class="text-xs text-slate-400">Risk Agent & GTM Commercialization</p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2" id="wave4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">Wave 4: Governance</span>
+            <span class="status-badge text-slate-500">Pending</span>
+          </div>
+          <p class="text-xs text-slate-400">Conflict Detection & Human Review</p>
+        </div>
+      </div>
+      <!-- Live Agent Progress Ticker -->
+      <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center space-x-3 text-xs text-slate-300">
+        <div class="h-2 w-2 rounded-full bg-indigo-400 animate-ping shrink-0"></div>
+        <div class="flex-1 truncate" id="liveTickerText">Initializing multi-agent graph and preparing data contracts...</div>
+        <span class="text-[11px] text-slate-500 hidden sm:inline">100% Transparent Review</span>
+      </div>
+    </section>
+
+    <!-- Results Section (Hidden until complete) -->
+    <section id="resultsSection" class="hidden space-y-8">
+
+      <!-- Project Feasibility & Success Scorecard -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border border-indigo-500/40 rounded-2xl p-6 shadow-2xl space-y-6 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div class="space-y-1">
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center space-x-1">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Multi-Domain Composite Index</span>
+              </span>
+              <span class="text-xs text-slate-400">5 Weighted Pillars</span>
+            </div>
+            <h2 class="text-2xl font-black text-white tracking-tight">Project Feasibility & Success Score</h2>
+          </div>
+          <div class="flex items-center space-x-4 bg-slate-950/80 px-5 py-3 rounded-xl border border-slate-800">
+            <div class="text-right">
+              <div class="text-xs text-slate-400 uppercase font-semibold">Viability Verdict</div>
+              <div class="text-sm font-bold text-white tracking-tight" id="scoreVerdict">Evaluating...</div>
+            </div>
+            <div class="h-14 w-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-emerald-500/20" id="scoreCircle">
+              --%
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Pillars Progress Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4" id="pillarsGrid">
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400 font-medium">1. Financial</span>
+              <span class="font-bold text-emerald-400" id="scoreFin">--/25</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div id="barFin" class="bg-emerald-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate" id="noteFin">Unit economics & margin</p>
+          </div>
+
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400 font-medium">2. Regulatory</span>
+              <span class="font-bold text-indigo-400" id="scoreReg">--/20</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div id="barReg" class="bg-indigo-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate" id="noteReg">RBI & DPDP compliance</p>
+          </div>
+
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400 font-medium">3. Tech Readiness</span>
+              <span class="font-bold text-purple-400" id="scoreTech">--/20</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div id="barTech" class="bg-purple-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate" id="noteTech">Latency SLA & residency</p>
+          </div>
+
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400 font-medium">4. Market Fit</span>
+              <span class="font-bold text-pink-400" id="scoreMkt">--/15</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div id="barMkt" class="bg-pink-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate" id="noteMkt">SME demand & CAC fit</p>
+          </div>
+
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400 font-medium">5. Risk Resilience</span>
+              <span class="font-bold text-amber-400" id="scoreRisk">--/20</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div id="barRisk" class="bg-amber-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate" id="noteRisk">Severity penalization</p>
+          </div>
+        </div>
+
+        <!-- Actionable Recommendation Quote -->
+        <div class="p-4 bg-slate-950/80 rounded-xl border border-slate-800/80 flex items-start space-x-3">
+          <i class="fa-solid fa-lightbulb text-amber-400 mt-0.5 text-base"></i>
+          <div>
+            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Strategic Recommendation:</span>
+            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed" id="scoreRecommendation">--</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Briefing Card -->
+      <div class="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/30 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400 flex items-center space-x-1.5">
+              <i class="fa-solid fa-clipboard-check"></i>
+              <span>Consolidated Executive Decision Report</span>
+            </span>
+            <h2 class="text-xl font-bold text-white" id="reportTitle">Decision Analysis Complete</h2>
+          </div>
+          <div class="flex items-center space-x-3">
+            <a id="downloadDossierBtn" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-xs shadow-lg shadow-indigo-500/25 flex items-center space-x-2 transition transform hover:scale-[1.02] border border-indigo-400/30">
+              <i class="fa-solid fa-file-pdf text-red-300 text-sm"></i>
+              <span>Download Formal Industry PDF Dossier</span>
+            </a>
+            <div id="reviewBadge"></div>
+          </div>
+        </div>
+        <div class="prose prose-invert max-w-none text-slate-300 text-sm leading-relaxed whitespace-pre-line bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 mono" id="executiveSummary"></div>
+      </div>
+
+      <!-- Financial Metrics Grid (Deterministic Math) -->
+      <div>
+        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3 flex items-center space-x-2">
+          <i class="fa-solid fa-calculator text-emerald-400"></i>
+          <span>Deterministic Financial Metrics (Zero LLM Mental Math)</span>
+        </h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="finGrid">
+          <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <span class="text-xs text-slate-400">Break-Even Volume</span>
+            <div class="text-xl font-bold text-emerald-400 mt-1" id="valBreakEven">--</div>
+            <span class="text-[11px] text-slate-500">loans / month needed</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <span class="text-xs text-slate-400">Net Margin per Loan</span>
+            <div class="text-xl font-bold text-emerald-400 mt-1" id="valNetMargin">--</div>
+            <span class="text-[11px] text-slate-500">after credit losses</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <span class="text-xs text-slate-400">LTV / CAC Ratio</span>
+            <div class="text-xl font-bold text-indigo-400 mt-1" id="valLtvCac">--</div>
+            <span class="text-[11px] text-slate-500" id="valVerdict">--</span>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <span class="text-xs text-slate-400">Cash Runway</span>
+            <div class="text-xl font-bold text-purple-400 mt-1" id="valRunway">--</div>
+            <span class="text-[11px] text-slate-500">months under baseline</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Central Risk Register -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+            <h3 class="font-bold text-white text-base">Central Cross-Functional Risk Register (P × I Matrix)</h3>
+          </div>
+          <span class="text-xs text-slate-400" id="risksCount">-- risks categorized</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase tracking-wider">
+              <tr>
+                <th class="py-3 px-4">Code</th>
+                <th class="py-3 px-4">Domain</th>
+                <th class="py-3 px-4">Severity</th>
+                <th class="py-3 px-4">Impact</th>
+                <th class="py-3 px-4">Description</th>
+                <th class="py-3 px-4">Mitigation Strategy</th>
+                <th class="py-3 px-4">Owner</th>
+              </tr>
+            </thead>
+            <tbody id="riskTableBody" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Domain Agents Output Tabs -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <h3 class="font-bold text-white text-base flex items-center space-x-2">
+          <i class="fa-solid fa-users-gear text-indigo-400"></i>
+          <span>Domain Specialist Findings & Guardrails</span>
+        </h3>
+        <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3" id="agentTabs"></div>
+        <div id="agentTabContent" class="p-4 bg-slate-950 rounded-xl border border-slate-800/80 text-sm text-slate-300 space-y-3"></div>
+      </div>
+
+      <!-- Governance & Human Approval Actions -->
+      <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 space-y-4" id="governanceSection">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2 text-amber-400">
+            <i class="fa-solid fa-shield-halved text-lg"></i>
+            <h3 class="font-bold text-white text-base">Human-in-the-Loop Review Queue</h3>
+          </div>
+          <span class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1 rounded-full font-medium">Compliance Gate</span>
+        </div>
+        <p class="text-xs text-slate-400">The platform prohibited autonomous approval of high-impact regulatory and credit items. Certified human authorization required.</p>
+        <div id="approvalsList" class="space-y-3"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    let currentReport = null;
+
+    async function triggerAnalysis() {
+      const runBtn = document.getElementById('runBtn');
+      const question = document.getElementById('masterQuestion').value.trim();
+      const initialCapital = parseFloat(document.getElementById('initialCapital').value) || 50000000;
+      const avgLoan = parseFloat(document.getElementById('avgLoan').value) || 300000;
+      const targetCac = parseFloat(document.getElementById('targetCac').value) || 4000;
+
+      if (!question) {
+        alert('Please enter a question or business scenario.');
+        return;
+      }
+
+      runBtn.disabled = true;
+      runBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i><span>Auditing...</span>';
+
+      document.getElementById('stepperSection').classList.remove('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+
+      // Reset wave cards to pending
+      ['wave1', 'wave2', 'wave3', 'wave4'].forEach(w => setWaveStatus(w, 'pending', 'Pending'));
+      setWaveStatus('wave1', 'running', 'Active');
+
+      const startTime = Date.now();
+      const elapsedTimer = setInterval(() => {
+        const secs = Math.floor((Date.now() - startTime) / 1000);
+        const mins = Math.floor(secs / 60);
+        const rem = secs % 60;
+        document.getElementById('elapsedSecs').textContent = mins > 0 ? `${mins}m ${rem}s` : `${secs}s`;
+
+        const ticker = document.getElementById('liveTickerText');
+        if (secs < 5) {
+          ticker.textContent = "Wave 1: Financial & Legal agents auditing unit margins and RBI Digital Lending guidelines...";
+        } else if (secs < 12) {
+          ticker.textContent = "Wave 1: Technology, Marketing & ESG specialists calculating latency SLAs and carbon impact...";
+        } else if (secs < 22) {
+          setWaveStatus('wave1', 'completed', 'Completed');
+          setWaveStatus('wave2', 'running', 'Active');
+          ticker.textContent = "Wave 2: HR Agent mapping technical architecture competencies against candidate pool...";
+        } else if (secs < 38) {
+          setWaveStatus('wave2', 'completed', 'Completed');
+          setWaveStatus('wave3', 'running', 'Active');
+          ticker.textContent = "Wave 3: Risk & GTM agents compiling 5x5 Central Risk Register and phased rollout roadmap...";
+        } else if (secs < 55) {
+          setWaveStatus('wave3', 'completed', 'Completed');
+          setWaveStatus('wave4', 'running', 'Synthesizing');
+          ticker.textContent = "Wave 4: Orchestrator reconciling cross-domain constraints and computing 5-pillar feasibility score...";
+        } else {
+          ticker.textContent = `Deep multi-agent review in progress (${mins}m ${rem}s). Cross-verifying compliance and audit trails...`;
+        }
+      }, 1000);
+
+      try {
+        // 1. Create Case
+        const caseResp = await fetch('/api/cases', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: question.substring(0, 45) + '...',
+            master_question: question,
+            business_context: 'FinTech multi-agent business and regulatory evaluation.',
+            constraints: { initial_capital: initialCapital, avg_loan_amount: avgLoan, target_cac: targetCac }
+          })
+        });
+        if (!caseResp.ok) throw new Error("Case creation failed");
+          const caseData = await caseResp.json();
+        const caseId = caseData.id;
+
+        // Upload attached documents (PDF, TXT, etc.) for evidence-based RAG if any selected
+        const fileInput = document.getElementById('docUpload');
+        if (fileInput.files && fileInput.files.length > 0) {
+          for (let i = 0; i < fileInput.files.length; i++) {
+            const formData = new FormData();
+            formData.append('file', fileInput.files[i]);
+            const upload = await fetch(`/api/cases/${caseId}/documents`, {
+              method: 'POST',
+              body: formData
+            });
+            if (!upload.ok) throw new Error("Upload failed. Use a supported document up to 5 MiB.");
+          }
+        }
+
+        // 2. Trigger Orchestrator
+        const analyzeResp = await fetch(`/api/cases/${caseId}/analyze`, { method: 'POST' });
+        if (!analyzeResp.ok) throw new Error("Analysis failed");
+          const report = await analyzeResp.json();
+        currentReport = report;
+
+        clearInterval(elapsedTimer);
+        const totalSecs = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+        document.getElementById('elapsedSecs').textContent = `${totalSecs}s (Complete)`;
+        document.getElementById('liveTickerText').textContent = `✅ All 8 specialist agents completed review in ${totalSecs}s. Report synthesized.`;
+
+        setWaveStatus('wave1', 'completed', 'Completed');
+        setWaveStatus('wave2', 'completed', 'Completed');
+        setWaveStatus('wave3', 'completed', 'Completed');
+        setWaveStatus('wave4', 'completed', report.human_review_required ? 'Review Flagged' : 'Passed');
+
+        // Render Results
+        renderResults(report, caseId);
+      } catch (err) {
+        clearInterval(elapsedTimer);
+        alert('Analysis error: ' + err.message);
+      } finally {
+        clearInterval(elapsedTimer);
+        runBtn.disabled = false;
+        runBtn.innerHTML = '<i class="fa-solid fa-bolt"></i><span>Run Multi-Agent Analysis</span>';
+      }
+    }
+
+    function setWaveStatus(id, state, text) {
+      const el = document.getElementById(id);
+      const badge = el.querySelector('.status-badge');
+      badge.textContent = text;
+      if (state === 'running') {
+        badge.className = 'status-badge text-indigo-400 font-semibold animate-pulse';
+        el.className = 'p-4 rounded-xl border border-indigo-500 bg-indigo-950/20 space-y-2';
+      } else if (state === 'completed') {
+        badge.className = 'status-badge text-emerald-400 font-semibold';
+        el.className = 'p-4 rounded-xl border border-emerald-500/50 bg-slate-950 space-y-2';
+      } else {
+        badge.className = 'status-badge text-slate-500';
+        el.className = 'p-4 rounded-xl border border-slate-800 bg-slate-950 space-y-2';
+      }
+    }
+
+    function safeText(value) {
+        const span = document.createElement('span');
+        span.textContent = String(value ?? '');
+        return span.innerHTML;
+      }
+
+      function renderResults(report, caseId) {
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      // Update Dossier Download Button link
+      const dlBtn = document.getElementById('downloadDossierBtn');
+      if (dlBtn && caseId) {
+        dlBtn.href = `/api/cases/${caseId}/report/pdf`;
+        dlBtn.style.display = 'inline-flex';
+      }
+
+      // Project Feasibility & Success Scorecard
+      const scoreData = report.feasibility_score;
+      if (scoreData) {
+        document.getElementById('scoreVerdict').textContent = scoreData.verdict || 'EVALUATED';
+        const circle = document.getElementById('scoreCircle');
+        circle.textContent = `${scoreData.overall_score}%`;
+
+        if (scoreData.status_color === 'emerald') {
+          circle.className = 'h-14 w-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-emerald-500/20';
+        } else if (scoreData.status_color === 'amber') {
+          circle.className = 'h-14 w-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20';
+        } else {
+          circle.className = 'h-14 w-14 rounded-2xl bg-gradient-to-tr from-rose-500 to-red-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-red-500/20';
+        }
+
+        document.getElementById('scoreRecommendation').textContent = scoreData.recommendation || 'Evaluation complete.';
+
+        const b = scoreData.breakdown || {};
+        if (b.financial_viability) {
+          document.getElementById('scoreFin').textContent = `${b.financial_viability.score}/${b.financial_viability.max}`;
+          document.getElementById('barFin').style.width = `${b.financial_viability.pct}%`;
+          if (b.financial_viability.notes && b.financial_viability.notes.length > 0) {
+            document.getElementById('noteFin').textContent = b.financial_viability.notes[0];
+          }
+        }
+        if (b.regulatory_clearance) {
+          document.getElementById('scoreReg').textContent = `${b.regulatory_clearance.score}/${b.regulatory_clearance.max}`;
+          document.getElementById('barReg').style.width = `${b.regulatory_clearance.pct}%`;
+          if (b.regulatory_clearance.notes && b.regulatory_clearance.notes.length > 0) {
+            document.getElementById('noteReg').textContent = b.regulatory_clearance.notes[0];
+          }
+        }
+        if (b.technical_readiness) {
+          document.getElementById('scoreTech').textContent = `${b.technical_readiness.score}/${b.technical_readiness.max}`;
+          document.getElementById('barTech').style.width = `${b.technical_readiness.pct}%`;
+          if (b.technical_readiness.notes && b.technical_readiness.notes.length > 0) {
+            document.getElementById('noteTech').textContent = b.technical_readiness.notes[0];
+          }
+        }
+        if (b.market_gtm_fit) {
+          document.getElementById('scoreMkt').textContent = `${b.market_gtm_fit.score}/${b.market_gtm_fit.max}`;
+          document.getElementById('barMkt').style.width = `${b.market_gtm_fit.pct}%`;
+          if (b.market_gtm_fit.notes && b.market_gtm_fit.notes.length > 0) {
+            document.getElementById('noteMkt').textContent = b.market_gtm_fit.notes[0];
+          }
+        }
+        if (b.risk_resilience) {
+          document.getElementById('scoreRisk').textContent = `${b.risk_resilience.score}/${b.risk_resilience.max}`;
+          document.getElementById('barRisk').style.width = `${b.risk_resilience.pct}%`;
+          if (b.risk_resilience.notes && b.risk_resilience.notes.length > 0) {
+            document.getElementById('noteRisk').textContent = b.risk_resilience.notes[0];
+          }
+        }
+      }
+
+      // Executive briefing
+      document.getElementById('executiveSummary').textContent = report.synthesis_summary;
+      const reviewBadge = document.getElementById('reviewBadge');
+      if (report.human_review_required) {
+        reviewBadge.innerHTML = '<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center space-x-1.5"><i class="fa-solid fa-user-shield"></i><span>NEEDS HUMAN REVIEW</span></span>';
+      } else {
+        reviewBadge.innerHTML = '<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1.5"><i class="fa-solid fa-check"></i><span>APPROVED / VIABLE</span></span>';
+      }
+
+      // Financials
+      const fin = report.deterministic_metrics.financial;
+      if (fin) {
+        document.getElementById('valBreakEven').textContent = (fin.break_even?.break_even_units || 0).toLocaleString();
+        document.getElementById('valNetMargin').textContent = '₹' + (fin.unit_economics?.net_margin_per_loan || 0).toLocaleString();
+        document.getElementById('valLtvCac').textContent = (fin.unit_economics?.ltv_to_cac_ratio || 0) + 'x';
+        document.getElementById('valVerdict').textContent = fin.unit_economics?.verdict || 'ACCEPTABLE';
+        document.getElementById('valRunway').textContent = fin.cash_runway?.estimated_runway_months || 'N/A';
+      }
+
+      // Risks Table
+      const risks = report.central_risk_register || [];
+      document.getElementById('risksCount').textContent = `${risks.length} cross-domain risks categorized`;
+      const tbody = document.getElementById('riskTableBody');
+      tbody.innerHTML = '';
+      risks.forEach(r => {
+        const tr = document.createElement('tr');
+        const sevColor = (r.severity_score >= 8) ? 'text-red-400 bg-red-500/10 border-red-500/20' : (r.severity_score >= 6 ? 'text-amber-400 bg-amber-500/10 border-amber-500/20' : 'text-slate-400 bg-slate-800/40 border-slate-700');
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-bold text-white mono">${safeText(r.risk_id)}</td>
+          <td class="py-3 px-4 capitalize font-medium text-slate-300">${safeText(r.agent)}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded border text-[11px] font-bold ${sevColor}">${safeText(r.severity_score || 'N/A')}</span></td>
+          <td class="py-3 px-4"><span class="text-[11px] font-semibold">${safeText(r.impact)}</span></td>
+          <td class="py-3 px-4 text-slate-200 max-w-xs">${safeText(r.description)}</td>
+          <td class="py-3 px-4 text-slate-300 max-w-xs">${safeText(r.mitigation)}</td>
+          <td class="py-3 px-4 text-slate-400">${safeText(r.owner || 'Committee')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Domain Tabs
+      const tabs = document.getElementById('agentTabs');
+      const tabContent = document.getElementById('agentTabContent');
+      tabs.innerHTML = '';
+      const domainKeys = Object.keys(report.domain_summaries);
+
+      domainKeys.forEach((domain, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${idx === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'}`;
+        btn.textContent = domain;
+        btn.onclick = () => {
+          document.querySelectorAll('#agentTabs button').forEach(b => b.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition bg-slate-800 text-slate-400 hover:text-white');
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition bg-indigo-600 text-white';
+          renderAgentDetails(domain, report);
+        };
+        tabs.appendChild(btn);
+      });
+
+      if (domainKeys.length > 0) {
+        renderAgentDetails(domainKeys[0], report);
+      }
+
+      // Load Approvals
+      loadApprovals(caseId);
+    }
+
+    function renderAgentDetails(domain, report) {
+      const tabContent = document.getElementById('agentTabContent');
+      const summary = report.domain_summaries[domain] || 'No summary available.';
+      const findings = report.key_findings.filter(f => f.agent === domain);
+
+      let html = `<div class="font-semibold text-white text-sm mb-2 capitalize">${safeText(domain)} Domain Briefing</div>`;
+      html += `<p class="text-slate-300 text-xs leading-relaxed mb-4">${safeText(summary)}</p>`;
+
+      if (findings.length > 0) {
+        html += `<div class="space-y-2"><span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Detailed Findings:</span>`;
+        findings.forEach(f => {
+          html += `
+            <div class="p-3 bg-slate-900 border border-slate-800/80 rounded-lg space-y-1">
+              <div class="font-bold text-xs text-indigo-300">${safeText(f.title)}</div>
+              <div class="text-xs text-slate-300">${safeText(f.description)}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+      tabContent.innerHTML = html;
+    }
+
+    async function loadApprovals(caseId) {
+      const container = document.getElementById('approvalsList');
+      container.innerHTML = '<div class="text-xs text-slate-500">Loading pending tickets...</div>';
+      try {
+        const resp = await fetch('/api/approvals');
+        const approvals = await resp.json();
+        const pending = approvals.filter(a => a.case_id === caseId && a.decision === 'PENDING');
+
+        if (pending.length === 0) {
+          container.innerHTML = '<div class="text-xs text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> All review gates signed off or none required.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        pending.forEach(a => {
+          const item = document.createElement('div');
+          item.className = 'p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between';
+          item.innerHTML = `
+            <div class="space-y-1 max-w-xl">
+              <span class="text-xs font-bold text-amber-400 uppercase">${safeText(a.category)}</span>
+              <p class="text-xs text-slate-200">${safeText(a.reason)}</p>
+            </div>
+            <button type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-check"></i>
+              <span>Approve & Log Audit</span>
+            </button>
+          `;
+          item.querySelector('button').addEventListener('click', () => approveTicket(a.id, caseId));
+          container.appendChild(item);
+        });
+      } catch (e) {
+        container.innerHTML = '<div class="text-xs text-red-400">Failed to load approvals.</div>';
+      }
+    }
+
+    async function approveTicket(ticketId, caseId) {
+      try {
+        const decision = await fetch(`/api/approvals/${ticketId}/decision`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ decision: 'APPROVED', comments: 'Signed off via web interface.' })
+        });
+        if (!decision.ok) throw new Error('Decision rejected');
+          alert('Approval recorded.');
+        loadApprovals(caseId);
+      } catch (e) {
+        alert('Approval failed: ' + e.message);
+      }
+    }
+
+    // Document file picker preview
+    const docUploadEl = document.getElementById('docUpload');
+    if (docUploadEl) {
+      docUploadEl.addEventListener('change', (e) => {
+        const preview = document.getElementById('fileListPreview');
+        preview.innerHTML = '';
+        if (e.target.files && e.target.files.length > 0) {
+          Array.from(e.target.files).forEach(f => {
+            const item = document.createElement('div');
+            item.className = 'flex items-center space-x-2 text-indigo-300 font-medium py-1 px-2 bg-slate-900 rounded-lg border border-slate-800 w-fit text-xs';
+            item.innerHTML = `<i class="fa-solid fa-file-pdf text-red-400"></i><span>${safeText(f.name)}</span><span class="text-slate-500 font-mono">(${Math.round(f.size / 1024)} KB)</span>`;
+            preview.appendChild(item);
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>

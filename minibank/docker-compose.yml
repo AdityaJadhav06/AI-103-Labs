@@ -1,0 +1,64 @@
+services:
+  # MariaDB 10.11 Enterprise Database
+  database:
+    image: mariadb:10.11
+    container_name: minibank-database
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run node setup.mjs}
+      MYSQL_DATABASE: minibank
+      MYSQL_USER: fintech_user
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run node setup.mjs}
+
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/migrations/001_auth_and_schema_enhancements.sql:/docker-entrypoint-initdb.d/02_enhancements.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Core Banking Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: minibank-backend
+    restart: always
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      CORS_ORIGIN: http://localhost:8080
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_USER: fintech_user
+      DB_PASSWORD: ${DB_PASSWORD:?Run node setup.mjs}
+      DB_NAME: minibank
+      JWT_SECRET: ${JWT_SECRET:?Run node setup.mjs}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Run node setup.mjs}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Run node setup.mjs}
+      JWT_EXPIRES_IN: 1h
+      JWT_REFRESH_EXPIRES_IN: 7d
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  # React 19 Frontend with Nginx Reverse Proxy
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: minibank-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  db_data:
+    driver: local
